@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>密铺之美</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{ margin:0; padding:0; box-sizing:border-box; font-family:'Microsoft YaHei','PingFang SC',sans-serif; }
+
+    body{
+      background: linear-gradient(to bottom, #4A90E2 0%, #7FB4E6 50%, #C8E6C9 50%, #A5D6A5 100%);
+      min-height:100vh;
+      position:relative;
+      overflow-x:hidden;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .cloud{ position:absolute; background: rgba(255,255,255,0.95); border-radius:1000px; z-index:1; }
+    .cloud::before,.cloud::after{ content:''; position:absolute; background: rgba(255,255,255,0.95); border-radius:50%; }
+    .cloud1{ top:30px; left:8%; width:200px; height:80px;}
+    .cloud1::before{ width:90px; height:90px; top:-40px; left:25px;}
+    .cloud1::after{ width:110px; height:110px; top:-50px; left:70px;}
+    .cloud2{ top:150px; right:10%; width:240px; height:90px;}
+    .cloud2::before{ width:100px; height:100px; top:-45px; left:30px;}
+    .cloud2::after{ width:120px; height:120px; top:-55px; left:80px;}
+    .cloud3{ top:280px; left:15%; width:180px; height:70px;}
+    .cloud3::before{ width:80px; height:80px; top:-35px; left:20px;}
+    .cloud3::after{ width:100px; height:100px; top:-45px; left:55px;}
+
+    .game-container{
+      max-width:1400px;
+      width:100%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-radius:40px;
+      padding:30px;
+      box-shadow:0 20px 40px rgba(0,0,0,0.2);
+      border:2px solid rgba(212,160,23,0.5);
+      position:relative;
+      z-index:10;
+    }
+
+    #intro-screen{ text-align:center; color:#2c3e50; padding:40px; }
+    #intro-screen h1{ font-size:3.4rem; color:#D4A017; margin-bottom:20px; letter-spacing:2px; }
+    #intro-screen .story{
+      max-width:900px;
+      margin:30px auto;
+      background: rgba(255,255,255,0.95);
+      border-radius:30px;
+      padding:28px;
+      font-size:1.25rem;
+      line-height:1.9;
+      text-align:center;
+      border:1px solid rgba(212,160,23,0.35);
+      color:#2c3e50;
+    }
+
+    .btn{
+      padding:15px 40px;
+      font-size:1.3rem;
+      border:none;
+      border-radius:50px;
+      background: linear-gradient(45deg, #D4A017, #F4C542);
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      border:2px solid white;
+    }
+    .btn:hover{ transform:scale(1.05); box-shadow:0 0 30px #F4C542; }
+
+    #game-screen{ display:none; }
+
+    .game-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:#2c3e50;
+      margin-bottom:20px;
+      background: rgba(255,255,255,0.95);
+      padding:15px 25px;
+      border-radius:30px;
+      border:1px solid rgba(212,160,23,0.4);
+    }
+    .level-title{ font-size:2rem; color:#D4A017; }
+    .stats{ display:flex; gap:30px; font-size:1.2rem; }
+    .stats i{ margin-right:8px; color:#D4A017; }
+
+    .game-area{ display:grid; grid-template-columns: 1fr 320px; gap:20px; }
+
+    .canvas-area{
+      background: rgba(255,255,255,0.95);
+      border-radius:30px;
+      padding:20px;
+      border:1px solid rgba(212,160,23,0.4);
+    }
+
+    .canvas-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:#2c3e50;
+      margin-bottom:15px;
+    }
+
+    .grid-container{
+      position:relative;
+      background: rgba(255,255,255,0.9);
+      border-radius:20px;
+      padding:10px;
+      aspect-ratio:1;
+    }
+
+    canvas{
+      width:100%;
+      height:100%;
+      display:block;
+      background:#fff;
+      border-radius:15px;
+      cursor: move;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+      touch-action:none;
+    }
+
+    .tools-area{
+      background: rgba(255,255,255,0.95);
+      border-radius:30px;
+      padding:20px;
+      color:#2c3e50;
+      border:1px solid rgba(212,160,23,0.4);
+    }
+    .tools-title{ font-size:1.5rem; color:#D4A017; text-align:center; margin-bottom:20px; }
+
+    .tool-btn{
+      width:100%;
+      padding:14px;
+      background: rgba(255,255,255,0.9);
+      border:1px solid rgba(0,0,0,0.1);
+      border-radius:15px;
+      color:#2c3e50;
+      font-size:1.05rem;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.2s;
+      margin-bottom:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .tool-btn i{ color:#D4A017; }
+    .tool-btn:hover{ background: rgba(212,160,23,0.2); border-color:#D4A017; }
+    .tool-btn.active{ background: rgba(212,160,23,0.3); border-color:#D4A017; }
+
+    .transform-section{ margin-bottom:18px; }
+    .section-subtitle{
+      font-size:1.1rem;
+      color:#D4A017;
+      margin-bottom:12px;
+      padding-bottom:5px;
+      border-bottom:1px solid rgba(212,160,23,0.4);
+    }
+
+    .rotation-buttons{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+    .rotation-btn, .flip-btn{
+      padding:12px 6px;
+      background: rgba(255,255,255,0.9);
+      border:1px solid rgba(0,0,0,0.1);
+      border-radius:12px;
+      color:#2c3e50;
+      font-size:0.95rem;
+      cursor:pointer;
+      transition:0.2s;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      text-align:center;
+    }
+    .rotation-btn i, .flip-btn i{ font-size:1.15rem; color:#D4A017; }
+    .rotation-btn:hover, .flip-btn:hover{ background: rgba(212,160,23,0.2); border-color:#D4A017; }
+    .rotation-btn.active, .flip-btn.active{ background: rgba(212,160,23,0.3); border-color:#D4A017; }
+
+    .flip-buttons{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+    .action-buttons{ display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+    .action-btn{
+      padding:15px;
+      border:none;
+      border-radius:15px;
+      font-size:1.1rem;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.2s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .action-btn.success{ background: linear-gradient(45deg, #4ade80, #22c55e); color:white; }
+    .action-btn.warning{ background: linear-gradient(45deg, #f72585, #b5179e); color:white; }
+    .action-btn.info{ background: linear-gradient(45deg, #4cc9f0, #4895ef); color:white; }
+    .small-btn{ padding:10px; font-size:0.9rem; border-radius:12px; }
+    .button-row{ display:flex; gap:10px; margin-top:10px; }
+    .button-row .action-btn{ flex:1; padding:10px; font-size:0.95rem; }
+
+    .fragments-box{
+      display:flex;
+      justify-content:center;
+      gap:15px;
+      margin-top:20px;
+      padding:15px;
+      background: rgba(255,255,255,0.9);
+      border-radius:20px;
+      border:1px solid rgba(212,160,23,0.4);
+    }
+    .fragment{
+      width:50px; height:70px;
+      background: rgba(255,255,255,0.9);
+      border:2px dashed #D4A017;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem;
+      color:#2c3e50;
+      transition:0.3s;
+    }
+    .fragment.collected{ background: rgba(212,160,23,0.2); border:2px solid #D4A017; color:#D4A017; }
+
+    .question-box{
+      background: rgba(255,255,255,0.95);
+      border-left:5px solid #D4A017;
+      border-radius:15px;
+      padding:20px;
+      margin-top:15px;
+      color:#2c3e50;
+    }
+    .question-text{ font-size:1.1rem; margin-bottom:15px; line-height:1.5; }
+    .answer-input{
+      width:100%;
+      padding:12px;
+      background: rgba(255,255,255,0.9);
+      border:2px solid #D4A017;
+      border-radius:10px;
+      color:#2c3e50;
+      font-size:1rem;
+      margin-bottom:15px;
+    }
+
+    .hint-container{ display:flex; justify-content:flex-end; margin-bottom:10px; }
+    .hint-btn-small{
+      padding:8px 15px;
+      background: rgba(212,160,23,0.2);
+      border:1px solid #D4A017;
+      border-radius:20px;
+      color:#2c3e50;
+      font-size:0.9rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .hint-btn-small i{ color:#D4A017; }
+
+    .feedback{ padding:12px; border-radius:8px; margin-top:10px; display:none; }
+    .feedback.correct{ background: rgba(74,222,128,0.2); border:1px solid #4ade80; color:#2e7d32; display:block; }
+    .feedback.incorrect{ background: rgba(239,68,68,0.2); border:1px solid #ef4444; color:#b91c1c; display:block; }
+
+    #ending-screen{ display:none; text-align:center; color:#2c3e50; padding:40px; }
+    #ending-screen h2{ font-size:2.6rem; color:#D4A017; margin-bottom:30px; }
+    .achievement{
+      background: rgba(255,255,255,0.95);
+      border-radius:20px;
+      padding:30px;
+      margin:30px 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:30px;
+      border:1px solid rgba(212,160,23,0.4);
+    }
+    .achievement-icon{ font-size:4rem; color:#D4A017; }
+    .achievement-text h3{ font-size:1.8rem; color:#D4A017; margin-bottom:10px; }
+
+    @media (max-width:1024px){
+      .game-area{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+
+  <div class="game-container">
+    <div id="intro-screen">
+      <h1>密铺之美</h1>
+      <div class="story">镶嵌王国的国王将数学老师抓走了，快收集三枚镶嵌碎片救出老师吧！</div>
+      <button class="btn" onclick="startGame()"><i class="fas fa-play"></i> 开始挑战</button>
+    </div>
+
+    <div id="game-screen">
+      <div class="game-header">
+        <div class="level-title" id="level-title">第一关</div>
+        <div class="stats">
+          <div><i class="fas fa-hourglass-half"></i> <span id="timer">90</span>秒</div>
+          <div><i class="fas fa-lightbulb"></i> 提示 <span id="hint-count">3</span>/3</div>
+        </div>
+      </div>
+
+      <div class="game-area">
+        <div class="canvas-area">
+          <div class="canvas-header">
+            <div style="color:#D4A017;"><i class="fas fa-mouse-pointer"></i> 直接拖拽移动图案（第1/2关吸附网格）</div>
+            <div style="color:#D4A017;"><i class="fas fa-layer-group"></i> 点击图案可选中</div>
+          </div>
+          <div class="grid-container">
+            <canvas id="pattern-canvas" width="600" height="600"></canvas>
+          </div>
+        </div>
+
+        <div class="tools-area">
+          <div class="tools-title"><i class="fas fa-tools"></i> 变换工具箱</div>
+
+          <button id="move-btn" class="tool-btn active" onclick="useTool('move', event)">
+            <i class="fas fa-arrows-alt"></i> 平移（自动添加）
+          </button>
+
+          <div class="transform-section">
+            <div class="section-subtitle"><i class="fas fa-sync-alt"></i> 旋转（自动添加）</div>
+            <div class="rotation-buttons">
+              <button class="rotation-btn" data-rotate="left90" onclick="useTool('left90', event)"><i class="fas fa-undo-alt"></i> 左转90°</button>
+              <button class="rotation-btn" data-rotate="right90" onclick="useTool('right90', event)"><i class="fas fa-redo-alt"></i> 右转90°</button>
+              <button class="rotation-btn" data-rotate="left180" onclick="useTool('left180', event)"><i class="fas fa-undo"></i> 左转180°</button>
+              <button class="rotation-btn" data-rotate="right180" onclick="useTool('right180', event)"><i class="fas fa-redo"></i> 右转180°</button>
+            </div>
+          </div>
+
+          <div class="transform-section">
+            <div class="section-subtitle"><i class="fas fa-exchange-alt"></i> 翻折（自动添加）</div>
+            <div class="flip-buttons">
+              <button class="flip-btn" data-flip="horizontal" onclick="useTool('flipH', event)"><i class="fas fa-arrows-alt-h"></i> 水平</button>
+              <button class="flip-btn" data-flip="vertical" onclick="useTool('flipV', event)"><i class="fas fa-arrows-alt-v"></i> 垂直</button>
+              <button class="flip-btn" data-flip="diag1" onclick="useTool('flipD1', event)"><i class="fas fa-slash"></i> 对角线①</button>
+              <div style="opacity:0; pointer-events:none;"></div>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="action-btn success" onclick="checkLevel()"><i class="fas fa-check-circle"></i> 完成！检查密铺</button>
+            <div class="button-row">
+              <button class="action-btn warning small-btn" onclick="undoLast()"><i class="fas fa-undo"></i> 撤销</button>
+              <button class="action-btn info small-btn" onclick="clearCanvas()"><i class="fas fa-trash"></i> 清空</button>
+            </div>
+          </div>
+
+          <div class="fragments-box">
+            <div id="frag1" class="fragment"><i class="fas fa-puzzle-piece"></i></div>
+            <div id="frag2" class="fragment"><i class="fas fa-puzzle-piece"></i></div>
+            <div id="frag3" class="fragment"><i class="fas fa-puzzle-piece"></i></div>
+          </div>
+
+          <div id="question-box" class="question-box" style="display:none;">
+            <div id="question-text" class="question-text"></div>
+            <div class="hint-container">
+              <button class="hint-btn-small" onclick="showHint()">
+                <i class="fas fa-lightbulb"></i> 提示 (<span id="hint-count-btn">3</span>)
+              </button>
+            </div>
+            <input type="text" id="answer-input" class="answer-input" placeholder="输入答案" />
+            <button class="action-btn success" onclick="submitAnswer()" style="width:100%;">提交答案</button>
+            <div id="feedback" class="feedback"></div>
+          </div>
+
+          <button id="next-level-btn" class="action-btn success" style="display:none; margin-top:15px;" onclick="nextLevel()">
+            <i class="fas fa-arrow-right"></i> 前往下一关
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ending-screen">
+      <h2><i class="fas fa-trophy"></i> 镶嵌之美</h2>
+      <div class="achievement">
+        <div class="achievement-icon">👑</div>
+        <div class="achievement-text">
+          <h3>密铺大师</h3>
+          <p>你成功收集了三枚镶嵌碎片！</p>
+        </div>
+      </div>
+      <button class="btn" onclick="restartGame()"><i class="fas fa-redo"></i> 再玩一次</button>
+    </div>
+  </div>
+
+<script>
+  // ============================================================
+  //  状态
+  // ============================================================
+  const gameState = {
+    level: 1,
+    hints: 3,
+    fragments: [false, false, false],
+    timer: 90,
+    timerId: null,
+    patternInstances: [],
+    selectedTool: 'move',
+    isDragging: false,
+    dragStartPosition: { x: 0, y: 0 },
+    activePatternIndex: null
+  };
+
+  // ============================================================
+  //  网格/吸附（按关卡）
+  // ============================================================
+  const GRID_SIZE = 40;
+  const TILE_HALF = 80;              // 单个图案绘制为 160×160
+  const HIT_RADIUS = TILE_HALF * 0.95;
+
+  function snapValue(v, step){ return Math.round(v / step) * step; }
+
+  function getSnapMode(){
+    // L1：整格(40)
+    // L2：半格(20)
+    // L3：周期吸附（平移周期自动估计）
+    if (gameState.level === 1) return { type:'grid', step: GRID_SIZE, threshold: 12 };
+    if (gameState.level === 2) return { type:'grid', step: GRID_SIZE / 2, threshold: 12 };
+    return { type:'period', threshold: 14 };
+  }
+
+  function shouldSnapThisLevel(){ return gameState.level === 1 || gameState.level === 2 || gameState.level === 3; }
+
+  function getSpawnPoint(){
+    let p = { x: 300, y: 300 };
+    const mode = getSnapMode();
+    if (mode.type === 'grid'){
+      p.x = snapValue(p.x, mode.step);
+      p.y = snapValue(p.y, mode.step);
+    }
+    return p;
+  }
+
+  // 估计水平/垂直平移周期（从已放置图案的坐标差分中找“最常见间距”）
+  function estimateStepFromInstances(instances, axis){
+    const vals = instances.map(p => axis === 'x' ? p.x : p.y).slice().sort((a,b)=>a-b);
+    if (vals.length < 3) return null;
+
+    const diffs = [];
+    for (let i = 1; i < vals.length; i++){
+      const d = vals[i] - vals[i-1];
+      if (d > 6) diffs.push(d);
+    }
+    if (!diffs.length) return null;
+
+    const buckets = new Map();
+    for (const d of diffs){
+      const k = Math.round(d);
+      buckets.set(k, (buckets.get(k) || 0) + 1);
+    }
+    let bestK = null, bestC = -1;
+    for (const [k,c] of buckets.entries()){
+      if (c > bestC){ bestC = c; bestK = k; }
+    }
+    if (bestK == null) return null;
+    if (bestK < 20 || bestK > 320) return null;
+    return bestK;
+  }
+
+  function snapInstance(inst){
+    const mode = getSnapMode();
+
+    // 第1/2关：网格/半格吸附
+    if (mode.type === 'grid'){
+      inst.x = snapValue(inst.x, mode.step);
+      inst.y = snapValue(inst.y, mode.step);
+      return;
+    }
+
+    // 第3关：周期吸附（防重叠/间隙）
+    const others = gameState.patternInstances.filter(p => p !== inst);
+    if (!others.length) return;
+
+    const stepX = estimateStepFromInstances(others, 'x');
+    const stepY = estimateStepFromInstances(others, 'y');
+    if (!stepX && !stepY) return;
+
+    const origin = gameState.patternInstances[0] || { x: 0, y: 0 };
+    const threshold = mode.threshold ?? 14;
+
+    if (stepX){
+      const kx = Math.round((inst.x - origin.x) / stepX);
+      const tx = origin.x + kx * stepX;
+      if (Math.abs(inst.x - tx) <= threshold) inst.x = tx;
+    }
+    if (stepY){
+      const ky = Math.round((inst.y - origin.y) / stepY);
+      const ty = origin.y + ky * stepY;
+      if (Math.abs(inst.y - ty) <= threshold) inst.y = ty;
+    }
+  }
+
+  // ============================================================
+  //  图片资源
+  // ============================================================
+  const RAW_IMAGES = { level1: new Image(), level2: new Image(), level3: new Image() };
+  RAW_IMAGES.level1.src = "level1.jpg?v=" + Date.now();
+  RAW_IMAGES.level2.src = "level2.jpg?v=" + Date.now();
+  RAW_IMAGES.level3.src = "level3.jpg?v=" + Date.now();
+
+  const BLACK_KEY = { enabled: true, threshold: 35 };
+
+  function makeTransparentBlackCanvas(img, threshold){
+    const c = document.createElement("canvas");
+    const w = Math.max(1, img.naturalWidth || img.width || 1);
+    const h = Math.max(1, img.naturalHeight || img.height || 1);
+    c.width = w; c.height = h;
+    const cctx = c.getContext("2d");
+    cctx.drawImage(img, 0, 0);
+    const id = cctx.getImageData(0, 0, w, h);
+    const d = id.data;
+    for (let i = 0; i < d.length; i += 4){
+      if (d[i] <= threshold && d[i+1] <= threshold && d[i+2] <= threshold) d[i+3] = 0;
+    }
+    cctx.putImageData(id, 0, 0);
+    return c;
+  }
+
+  const DRAW_SOURCES = {
+    L1: { ready:false, source:null },
+    L2: { ready:false, source:null },
+    L3: { ready:false, source:null }
+  };
+
+  const OUTLINE_CACHE = { L3: { ready:false, points: null, w:0, h:0 } };
+
+  function buildOutlinePoints(srcCanvasOrImg){
+    const c = document.createElement('canvas');
+    const w = srcCanvasOrImg.naturalWidth || srcCanvasOrImg.width;
+    const h = srcCanvasOrImg.naturalHeight || srcCanvasOrImg.height;
+    c.width = w; c.height = h;
+    const cctx = c.getContext('2d');
+    cctx.drawImage(srcCanvasOrImg, 0, 0);
+
+    const img = cctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const alphaAt = (x,y) => d[(y*w + x)*4 + 3];
+
+    const points = [];
+    const step = 2;
+    for (let y = 1; y < h-1; y += step){
+      for (let x = 1; x < w-1; x += step){
+        const a = alphaAt(x,y);
+        if (a === 0) continue;
+        if (alphaAt(x-1,y)===0 || alphaAt(x+1,y)===0 || alphaAt(x,y-1)===0 || alphaAt(x,y+1)===0){
+          points.push([x,y]);
+        }
+      }
+    }
+    return { ready:true, points, w, h };
+  }
+
+  function rebuildSourcesIfReady(){
+    if (RAW_IMAGES.level1.complete && RAW_IMAGES.level1.naturalWidth && !DRAW_SOURCES.L1.ready){
+      DRAW_SOURCES.L1.source = BLACK_KEY.enabled ? makeTransparentBlackCanvas(RAW_IMAGES.level1, BLACK_KEY.threshold) : RAW_IMAGES.level1;
+      DRAW_SOURCES.L1.ready = true;
+    }
+    if (RAW_IMAGES.level2.complete && RAW_IMAGES.level2.naturalWidth && !DRAW_SOURCES.L2.ready){
+      DRAW_SOURCES.L2.source = RAW_IMAGES.level2;
+      DRAW_SOURCES.L2.ready = true;
+    }
+    if (RAW_IMAGES.level3.complete && RAW_IMAGES.level3.naturalWidth && !DRAW_SOURCES.L3.ready){
+      DRAW_SOURCES.L3.source = BLACK_KEY.enabled ? makeTransparentBlackCanvas(RAW_IMAGES.level3, BLACK_KEY.threshold) : RAW_IMAGES.level3;
+      DRAW_SOURCES.L3.ready = true;
+    }
+    if (DRAW_SOURCES.L3.ready && !OUTLINE_CACHE.L3.ready){
+      OUTLINE_CACHE.L3 = buildOutlinePoints(DRAW_SOURCES.L3.source);
+    }
+  }
+
+  function drawFromSourceFactory(getSource){
+    return function(ctx, x, y, size){
+      const src = getSource();
+      if (!src){
+        ctx.save();
+        ctx.fillStyle = "rgba(91,142,194,0.35)";
+        ctx.fillRect(x - size, y - size, size * 2, size * 2);
+        ctx.strokeStyle = "rgba(212,160,23,0.6)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - size, y - size, size * 2, size * 2);
+        ctx.restore();
+        return;
+      }
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, x - size, y - size, size * 2, size * 2);
+      ctx.restore();
+    };
+  }
+
+  function normalizeText(s){
+    return (s || '')
+      .toLowerCase()
+      .replaceAll('，',',')
+      .replaceAll('、',',')
+      .replaceAll('；',',')
+      .replaceAll(' ', '')
+      .trim();
+  }
+
+  function normalizeAnsList(s){
+    const t = normalizeText(s);
+    const parts = t.split(',').map(x => x.trim()).filter(Boolean);
+    const set = new Set();
+    if (t.includes('平移')) set.add('平移');
+    if (t.includes('旋转')) set.add('旋转');
+    if (t.includes('翻折') || t.includes('翻转')) set.add('翻折');
+    parts.forEach(p => {
+      if (p.includes('平移')) set.add('平移');
+      if (p.includes('旋转')) set.add('旋转');
+      if (p.includes('翻折') || p.includes('翻转')) set.add('翻折');
+    });
+    return set;
+  }
+
+  const levelData = {
+    1: {
+      title: '第一关',
+      draw: drawFromSourceFactory(() => DRAW_SOURCES.L1.ready ? DRAW_SOURCES.L1.source : null),
+      question: '单位纹样需要通过哪些变换方式才能组成连续纹样？（任写两个即可）',
+      hint: '常见的变换有：平移、旋转、翻折。',
+      answerCheck: (ans) => {
+        const a = normalizeAnsList(ans);
+        const ok = ['平移','旋转','翻折'];
+        let count = 0;
+        ok.forEach(k => { if (a.has(k)) count++; });
+        return count >= 2;
+      }
+    },
+    2: {
+      title: '第二关',
+      draw: drawFromSourceFactory(() => DRAW_SOURCES.L2.ready ? DRAW_SOURCES.L2.source : null),
+      question: '平移变化中，图形上每组对应点之间的距离有什么特点？',
+      hint: '平移不改变长度。',
+      answerCheck: (ans) => normalizeText(ans).includes('相等')
+    },
+    3: {
+      title: '第三关',
+      draw: drawFromSourceFactory(() => DRAW_SOURCES.L3.ready ? DRAW_SOURCES.L3.source : null),
+      question: '翻折后对应点到对称轴之间的距离有什么关系？',
+      hint: '翻折（轴对称）保持到对称轴的距离不变。',
+      answerCheck: (ans) => normalizeText(ans).includes('相等')
+    }
+  };
+
+  let canvas, ctx;
+
+  // ============================================================
+  //  初始化
+  // ============================================================
+  window.onload = function(){
+    canvas = document.getElementById('pattern-canvas');
+    ctx = canvas.getContext('2d');
+
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('mouseleave', handleMouseUp);
+
+    canvas.addEventListener('touchstart', handleTouchStart, { passive:false });
+    canvas.addEventListener('touchmove', handleTouchMove, { passive:false });
+    canvas.addEventListener('touchend', handleTouchEnd);
+
+    const onAnyImg = () => { rebuildSourcesIfReady(); drawGrid(); };
+    Object.values(RAW_IMAGES).forEach(img => img.onload = onAnyImg);
+
+    rebuildSourcesIfReady();
+    loadLevel(1);
+    drawGrid();
+    syncToolUI();
+  };
+
+  // ============================================================
+  //  工具按钮：点击后自动添加
+  // ============================================================
+  function useTool(tool){
+    gameState.selectedTool = tool;
+    syncToolUI();
+    spawnByTool(tool);
+  }
+
+  function syncToolUI(){
+    const mb = document.getElementById('move-btn');
+    if (mb) mb.classList.toggle('active', gameState.selectedTool === 'move');
+
+    document.querySelectorAll('.rotation-btn').forEach(b => {
+      const key = b.getAttribute('data-rotate');
+      b.classList.toggle('active', key === gameState.selectedTool);
+    });
+
+    document.querySelectorAll('.flip-btn').forEach(b => {
+      const df = b.getAttribute('data-flip');
+      const map = { horizontal:'flipH', vertical:'flipV', diag1:'flipD1' };
+      const key = map[df];
+      b.classList.toggle('active', key === gameState.selectedTool);
+    });
+  }
+
+  function normAngle(deg){ return ((deg % 360) + 360) % 360; }
+
+  function spawnByTool(tool){
+    // 基准：当前选中的图案，否则用基础图案
+    let baseInst;
+    if (gameState.activePatternIndex !== null && gameState.activePatternIndex < gameState.patternInstances.length){
+      baseInst = gameState.patternInstances[gameState.activePatternIndex];
+    } else {
+      baseInst = gameState.patternInstances[0];
+    }
+
+    const bt = baseInst.transform || { rotateDeg:0, flipH:false, flipV:false, flipD1:false };
+
+    let newDeg   = bt.rotateDeg || 0;
+    let newFlipH = !!bt.flipH;
+    let newFlipV = !!bt.flipV;
+    let newFlipD1 = !!bt.flipD1;
+
+    if (tool === 'left90')   newDeg = normAngle(newDeg + 90);
+    if (tool === 'right90')  newDeg = normAngle(newDeg - 90);
+    if (tool === 'left180')  newDeg = normAngle(newDeg + 180);
+    if (tool === 'right180') newDeg = normAngle(newDeg - 180);
+
+    if (tool === 'flipH') newFlipH = !newFlipH;
+    if (tool === 'flipV') newFlipV = !newFlipV;
+    if (tool === 'flipD1') newFlipD1 = !newFlipD1;
+
+    const sp = getSpawnPoint();
+    const inst = {
+      x: sp.x,
+      y: sp.y,
+      transform: { rotateDeg: newDeg, flipH: newFlipH, flipV: newFlipV, flipD1: newFlipD1 }
+    };
+
+    if (shouldSnapThisLevel()) snapInstance(inst);
+
+    gameState.patternInstances.push(inst);
+    gameState.activePatternIndex = gameState.patternInstances.length - 1;
+    gameState.isDragging = false;
+    drawGrid();
+  }
+
+  // ============================================================
+  //  金边
+  // ============================================================
+  function strokeGoldPath(drawPathFn){
+    ctx.save();
+    ctx.beginPath();
+    drawPathFn();
+    ctx.closePath();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(212,160,23,0.98)";
+    ctx.shadowColor = "rgba(212,160,23,0.95)";
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function goldFrameLevel1(size){
+    strokeGoldPath(() => {
+      ctx.moveTo(-size, -size);
+      ctx.lineTo(-size,  size);
+      ctx.lineTo( size,  size);
+    });
+  }
+
+  function goldFrameLevel2(size){
+    ctx.save();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(212,160,23,0.98)";
+    ctx.shadowColor = "rgba(212,160,23,0.95)";
+    ctx.shadowBlur = 18;
+    ctx.strokeRect(-size, -size, size*2, size*2);
+    ctx.restore();
+  }
+
+  function goldFrameLevel3(size){
+    const oc = OUTLINE_CACHE.L3;
+    if (!oc.ready || !oc.points || oc.points.length === 0){
+      goldFrameLevel2(size);
+      return;
+    }
+    const sx = (2*size) / oc.w;
+    const sy = (2*size) / oc.h;
+
+    ctx.save();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(212,160,23,0.98)";
+    ctx.shadowColor = "rgba(212,160,23,0.95)";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    for (const [x,y] of oc.points){
+      const lx = -size + x * sx;
+      const ly = -size + y * sy;
+      ctx.moveTo(lx + 0.8, ly);
+      ctx.lineTo(lx - 0.8, ly);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGoldFrameForCurrentLevel(size){
+    if (gameState.level === 1) return goldFrameLevel1(size);
+    if (gameState.level === 2) return goldFrameLevel2(size);
+    return goldFrameLevel3(size);
+  }
+
+  // ============================================================
+  //  拖拽
+  // ============================================================
+  function getCanvasXY(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (canvas.width / rect.width);
+    const y = (clientY - rect.top) * (canvas.height / rect.height);
+    return {x,y};
+  }
+
+  function handleMouseDown(e){
+    e.preventDefault();
+    const p = getCanvasXY(e.clientX, e.clientY);
+    startDrag(p.x, p.y);
+  }
+  function handleMouseMove(e){
+    if (!gameState.isDragging) return;
+    e.preventDefault();
+    const p = getCanvasXY(e.clientX, e.clientY);
+    doDrag(p.x, p.y);
+  }
+  function handleMouseUp(){
+    if (gameState.isDragging && shouldSnapThisLevel() && gameState.activePatternIndex !== null){
+      snapInstance(gameState.patternInstances[gameState.activePatternIndex]);
+      drawGrid();
+    }
+    gameState.isDragging = false;
+  }
+
+  function handleTouchStart(e){
+    e.preventDefault();
+    const t = e.touches[0];
+    const p = getCanvasXY(t.clientX, t.clientY);
+    startDrag(p.x, p.y);
+  }
+  function handleTouchMove(e){
+    if (!gameState.isDragging) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const p = getCanvasXY(t.clientX, t.clientY);
+    doDrag(p.x, p.y);
+  }
+  function handleTouchEnd(e){
+    e.preventDefault();
+    if (gameState.isDragging && shouldSnapThisLevel() && gameState.activePatternIndex !== null){
+      snapInstance(gameState.patternInstances[gameState.activePatternIndex]);
+      drawGrid();
+    }
+    gameState.isDragging = false;
+  }
+
+  function startDrag(x, y){
+    for (let i = gameState.patternInstances.length - 1; i >= 0; i--){
+      const inst = gameState.patternInstances[i];
+      if (Math.hypot(x - inst.x, y - inst.y) < HIT_RADIUS){
+        if (i === 0) return; // 基础图案不可移动
+        gameState.activePatternIndex = i;
+        gameState.isDragging = true;
+        gameState.dragStartPosition = { x, y };
+        drawGrid();
+        return;
+      }
+    }
+  }
+
+  function doDrag(x, y){
+    if (gameState.activePatternIndex !== null){
+      const dx = x - gameState.dragStartPosition.x;
+      const dy = y - gameState.dragStartPosition.y;
+      gameState.patternInstances[gameState.activePatternIndex].x += dx;
+      gameState.patternInstances[gameState.activePatternIndex].y += dy;
+      gameState.dragStartPosition = { x, y };
+      drawGrid();
+    }
+  }
+
+  // ============================================================
+  //  绘制（对角线①）
+  // ============================================================
+  function applyTransform(ctx, inst, isBase){
+    const x = inst.x, y = inst.y;
+    const t = inst.transform || { rotateDeg: 0, flipH: false, flipV: false, flipD1:false };
+
+    ctx.translate(x, y);
+
+    if (!isBase){
+      if (t.flipH) ctx.scale(-1, 1);
+      if (t.flipV) ctx.scale(1, -1);
+      if (t.flipD1) ctx.transform(0, 1, 1, 0, 0, 0); // y=x
+      if (t.rotateDeg) ctx.rotate(t.rotateDeg * Math.PI / 180);
+    }
+
+    ctx.translate(-x, -y);
+  }
+
+  function drawGrid(){
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 600, 600);
+
+    // 背景网格：显示 40
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 600; i += GRID_SIZE){
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 600); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(600, i); ctx.stroke();
+    }
+
+    const pattern = levelData[gameState.level].draw;
+
+    gameState.patternInstances.forEach((inst, index) => {
+      const isBase = index === 0;
+      ctx.save();
+      applyTransform(ctx, inst, isBase);
+
+      pattern(ctx, inst.x, inst.y, TILE_HALF);
+
+      if (!isBase && gameState.activePatternIndex === index){
+        ctx.save();
+        ctx.translate(inst.x, inst.y);
+        drawGoldFrameForCurrentLevel(TILE_HALF);
+        ctx.restore();
+      }
+      ctx.restore();
+    });
+  }
+
+  // ============================================================
+  //  撤销 / 清空
+  // ============================================================
+  function undoLast(){
+    if (gameState.patternInstances.length > 1){
+      const removedIndex = gameState.patternInstances.length - 1;
+      gameState.patternInstances.pop();
+      if (gameState.activePatternIndex === removedIndex) gameState.activePatternIndex = null;
+      if (gameState.activePatternIndex >= gameState.patternInstances.length) gameState.activePatternIndex = null;
+    }
+    drawGrid();
+  }
+
+  function clearCanvas(){
+    if (confirm('确定要清空所有图案吗？（基础图案会保留）')){
+      gameState.patternInstances = [gameState.patternInstances[0]];
+      gameState.activePatternIndex = null;
+      drawGrid();
+    }
+  }
+
+  // ============================================================
+  //  ✅ 2×2 检测（仍保留给第1/3关）
+  //  L1/L3：160步长 2×2
+  //  L2：80步长 2×2（但现在不用于通关检查）
+  // ============================================================
+  function has2x2Block(instances){
+    let step;
+    if (gameState.level === 2){
+      step = TILE_HALF;          // 80
+    } else {
+      step = 2 * TILE_HALF;      // 160
+    }
+
+    const pts = instances.map(p => [snapValue(p.x, step), snapValue(p.y, step)]);
+    const set = new Set(pts.map(([x,y]) => `${x},${y}`));
+
+    for (const [x,y] of pts){
+      const a = `${x},${y}`;
+      const b = `${x+step},${y}`;
+      const c = `${x},${y+step}`;
+      const d = `${x+step},${y+step}`;
+      if (set.has(a) && set.has(b) && set.has(c) && set.has(d)) return true;
+    }
+    return false;
+  }
+
+  // ============================================================
+  //  ✅ 检查关卡（按你的新要求改过的 checkLevel）
+  // ============================================================
+  function checkLevel(){
+    // 第2关：只要放置4个及以上图形（含基础图案）即可过关
+    if (gameState.level === 2){
+      if (gameState.patternInstances.length < 4){
+        alert('❌ 第2关至少需要放置4个图案（含基础图案）才能通过！');
+        return;
+      }
+      document.getElementById('question-text').innerHTML = levelData[gameState.level].question;
+      document.getElementById('answer-input').value = '';
+      document.getElementById('feedback').style.display = 'none';
+      document.getElementById('question-box').style.display = 'block';
+      return;
+    }
+
+    // 第1/3关：保持原规则（需要形成对应2×2块）
+    if (gameState.patternInstances.length < 4){
+      alert('❌ 至少需要放置4个图案（含基础图案）才能完成密铺！');
+      return;
+    }
+
+    if (!has2x2Block(gameState.patternInstances)){
+      if (gameState.level === 1 || gameState.level === 3){
+        alert('❌ 需要拼成一个完整的大正方形（边长160的 2×2 块）。');
+      } else {
+        alert('❌ 未满足通关条件，请调整后再检查！');
+      }
+      return;
+    }
+
+    document.getElementById('question-text').innerHTML = levelData[gameState.level].question;
+    document.getElementById('answer-input').value = '';
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('question-box').style.display = 'block';
+  }
+
+  // ============================================================
+  //  关卡/计时/答题
+  // ============================================================
+  function startGame(){
+    document.getElementById('intro-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    startTimer();
+  }
+
+  function loadLevel(level){
+    gameState.level = level;
+
+    const base = {
+      x: (level === 1 || level === 2) ? 6 * GRID_SIZE : 150,
+      y: (level === 1 || level === 2) ? 6 * GRID_SIZE : 150,
+      transform: { rotateDeg: 0, flipH: false, flipV: false, flipD1:false },
+      isBase: true
+    };
+
+    if (shouldSnapThisLevel()) snapInstance(base);
+
+    gameState.patternInstances = [base];
+    gameState.hints = 3;
+    gameState.activePatternIndex = null;
+    gameState.isDragging = false;
+    gameState.selectedTool = 'move';
+
+    document.getElementById('level-title').innerHTML = levelData[level].title;
+    document.getElementById('hint-count').innerHTML = '3';
+    document.getElementById('hint-count-btn').innerHTML = '3';
+
+    syncToolUI();
+    drawGrid();
+  }
+
+  function submitAnswer(){
+    const raw = document.getElementById('answer-input').value || '';
+    const correct = !!levelData[gameState.level].answerCheck(raw);
+
+    const fb = document.getElementById('feedback');
+    if (correct){
+      fb.className = 'feedback correct';
+      fb.innerHTML = '✅ 正确！获得镶嵌碎片！';
+      gameState.fragments[gameState.level - 1] = true;
+      document.getElementById(`frag${gameState.level}`).classList.add('collected');
+
+      if (gameState.level < 3){
+        document.getElementById('next-level-btn').style.display = 'block';
+      } else {
+        setTimeout(() => {
+          document.getElementById('game-screen').style.display = 'none';
+          document.getElementById('ending-screen').style.display = 'block';
+          clearInterval(gameState.timerId);
+        }, 900);
+      }
+    } else {
+      fb.className = 'feedback incorrect';
+      fb.innerHTML = '❌ 答案不正确，再试试！';
+    }
+    fb.style.display = 'block';
+  }
+
+  function showHint(){
+    if (gameState.hints <= 0){ alert('⚠️ 提示次数已用完！'); return; }
+    gameState.hints--;
+    document.getElementById('hint-count').innerHTML = gameState.hints;
+    document.getElementById('hint-count-btn').innerHTML = gameState.hints;
+    alert('💡 ' + levelData[gameState.level].hint);
+  }
+
+  function nextLevel(){
+    gameState.level++;
+    document.getElementById('next-level-btn').style.display = 'none';
+    document.getElementById('question-box').style.display = 'none';
+    loadLevel(gameState.level);
+    startTimer();
+  }
+
+  function startTimer(){
+    if (gameState.timerId) clearInterval(gameState.timerId);
+    gameState.timer = 90;
+    document.getElementById('timer').innerHTML = gameState.timer;
+    gameState.timerId = setInterval(() => {
+      gameState.timer--;
+      document.getElementById('timer').innerHTML = gameState.timer;
+      if (gameState.timer <= 0){
+        clearInterval(gameState.timerId);
+        alert('⏰ 时间到！重新开始');
+        location.reload();
+      }
+    }, 1000);
+  }
+
+  function restartGame(){
+    document.getElementById('ending-screen').style.display = 'none';
+    document.getElementById('intro-screen').style.display = 'block';
+    gameState.hints = 3;
+    gameState.fragments = [false, false, false];
+    document.getElementById('hint-count').innerHTML = '3';
+    document.querySelectorAll('.fragment').forEach(el => el.classList.remove('collected'));
+    if (gameState.timerId) clearInterval(gameState.timerId);
+    loadLevel(1);
+  }
+</script>
+</body>
+</html>
